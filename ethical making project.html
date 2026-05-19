@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Choice Challenge</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #1d3557, #457b9d);
+      color: white;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+
+    .container {
+      max-width: 850px;
+      margin: 40px auto;
+      background: white;
+      color: #222;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+
+    h1 {
+      color: #1d3557;
+      margin-bottom: 5px;
+    }
+
+    .subtitle {
+      color: #555;
+      margin-bottom: 25px;
+    }
+
+    .scoreboard {
+      display: flex;
+      justify-content: space-around;
+      background: #f1faee;
+      padding: 15px;
+      border-radius: 12px;
+      margin-bottom: 25px;
+      font-weight: bold;
+    }
+
+    .card {
+      background: #f8f9fa;
+      padding: 25px;
+      border-radius: 15px;
+      margin-bottom: 20px;
+      border-left: 8px solid #457b9d;
+    }
+
+    .scenario {
+      font-size: 1.3rem;
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+
+    button {
+      display: block;
+      width: 100%;
+      margin: 12px 0;
+      padding: 15px;
+      border: none;
+      border-radius: 12px;
+      background: #457b9d;
+      color: white;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background: #1d3557;
+      transform: scale(1.02);
+    }
+
+    .result {
+      background: #e9ecef;
+      color: #222;
+      padding: 20px;
+      border-radius: 15px;
+      margin-top: 20px;
+      display: none;
+    }
+
+    .good {
+      border-left: 8px solid #2a9d8f;
+    }
+
+    .bad {
+      border-left: 8px solid #e63946;
+    }
+
+    .neutral {
+      border-left: 8px solid #f4a261;
+    }
+
+    .next-btn {
+      background: #2a9d8f;
+      margin-top: 20px;
+    }
+
+    .restart-btn {
+      background: #e63946;
+    }
+
+    .concept-box {
+      margin-top: 15px;
+      font-style: italic;
+      color: #333;
+    }
+
+    .rules {
+      text-align: left;
+      background: #f1faee;
+      padding: 20px;
+      border-radius: 15px;
+      margin-top: 25px;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>The Choice Challenge</h1>
+    <p class="subtitle">An online ethical decision-making game</p>
+
+    <div class="scoreboard">
+      <div>Ethics Points: <span id="score">10</span></div>
+      <div>Round: <span id="round">1</span> / 10</div>
+    </div>
+
+    <div id="gameArea">
+      <div class="card">
+        <p class="scenario" id="scenarioText"></p>
+        <div id="choices"></div>
+      </div>
+
+      <div class="result" id="resultBox">
+        <h2 id="resultTitle"></h2>
+        <p id="consequenceText"></p>
+        <p class="concept-box"><strong>Ethical Concept:</strong> <span id="conceptText"></span></p>
+        <button class="next-btn" onclick="nextRound()">Next Round</button>
+      </div>
+    </div>
+
+    <div id="endScreen" class="hidden">
+      <h2>Game Over</h2>
+      <p>Your final score is:</p>
+      <h1 id="finalScore"></h1>
+      <p id="finalMessage"></p>
+      <button class="restart-btn" onclick="restartGame()">Play Again</button>
+    </div>
+
+    <div class="rules">
+      <h3>Rules and Instructions</h3>
+      <p><strong>Goal:</strong> Make ethical choices and earn the highest score possible.</p>
+      <p><strong>How to Play:</strong> Read each situation, choose what you think is the best professional decision, then see the consequence.</p>
+      <p><strong>Scoring:</strong> Good ethical choices gain points. Poor choices lose points. Some choices are neutral.</p>
+      <p><strong>Concepts Taught:</strong> Honesty, responsibility, fairness, respect, accountability, integrity, leadership, and professional behavior.</p>
+    </div>
+  </div>
+
+  <script>
+    const scenarios = [
+      {
+        text: "You see a classmate cheating on a test. What do you do?",
+        choices: [
+          { text: "Ignore it because it is not your problem.", points: -1, result: "Ignoring cheating allows unfair behavior to continue.", concept: "Fairness and Responsibility" },
+          { text: "Tell the teacher privately after class.", points: 3, result: "You handled the situation respectfully and protected fairness.", concept: "Integrity and Accountability" },
+          { text: "Help them cheat too.", points: -3, result: "Helping someone cheat breaks trust and damages your character.", concept: "Honesty" }
+        ]
+      },
+      {
+        text: "At work, your boss asks you to lie to a customer about a product. What do you do?",
+        choices: [
+          { text: "Lie because your boss told you to.", points: -3, result: "Following orders does not make dishonesty okay.", concept: "Professional Responsibility" },
+          { text: "Refuse politely and explain that the customer deserves the truth.", points: 3, result: "You showed honesty and professional courage.", concept: "Honesty and Integrity" },
+          { text: "Avoid the customer completely.", points: -1, result: "Avoiding the problem does not solve the ethical issue.", concept: "Accountability" }
+        ]
+      },
+      {
+        text: "You accidentally break school equipment, and nobody saw it happen. What do you do?",
+        choices: [
+          { text: "Tell a teacher or staff member what happened.", points: 3, result: "You took responsibility for your actions.", concept: "Accountability" },
+          { text: "Walk away and pretend it did not happen.", points: -3, result: "Avoiding responsibility can create bigger problems later.", concept: "Responsibility" },
+          { text: "Blame someone else.", points: -4, result: "Blaming someone innocent is unfair and dishonest.", concept: "Fairness and Honesty" }
+        ]
+      },
+      {
+        text: "A coworker takes credit for your idea during a meeting. What do you do?",
+        choices: [
+          { text: "Yell at them in front of everyone.", points: -2, result: "Reacting aggressively can hurt your professionalism.", concept: "Professional Behavior" },
+          { text: "Talk to them privately and calmly explain the issue.", points: 3, result: "You handled the conflict maturely and professionally.", concept: "Respect and Communication" },
+          { text: "Start taking credit for their work too.", points: -3, result: "Responding unethically creates more conflict.", concept: "Integrity" }
+        ]
+      },
+      {
+        text: "You find a wallet with money inside. What do you do?",
+        choices: [
+          { text: "Turn it in to the office or manager.", points: 3, result: "You helped return someone’s property honestly.", concept: "Integrity" },
+          { text: "Take the money and leave the wallet.", points: -4, result: "Taking money that is not yours is dishonest.", concept: "Honesty" },
+          { text: "Ask your friends what they think you should do.", points: 0, result: "Asking for advice can help, but you still need to make the right choice.", concept: "Decision Making" }
+        ]
+      },
+      {
+        text: "Someone posts an embarrassing picture of a friend online. What do you do?",
+        choices: [
+          { text: "Share it because everyone else is laughing.", points: -3, result: "Sharing it can embarrass and hurt your friend more.", concept: "Respect and Digital Ethics" },
+          { text: "Tell the person to take it down and support your friend.", points: 3, result: "You showed respect and stood up for someone.", concept: "Respect and Leadership" },
+          { text: "Do nothing.", points: -1, result: "Doing nothing may allow harmful behavior to continue.", concept: "Responsibility" }
+        ]
+      },
+      {
+        text: "Your teammate is not doing their part of a group project. What do you do?",
+        choices: [
+          { text: "Do all the work and never say anything.", points: 0, result: "The project may get done, but the problem is not addressed.", concept: "Teamwork" },
+          { text: "Talk to them respectfully and ask how the group can fix it.", points: 3, result: "You communicated clearly and gave them a chance to improve.", concept: "Communication and Teamwork" },
+          { text: "Insult them in the group chat.", points: -3, result: "Disrespectful communication makes teamwork worse.", concept: "Professional Behavior" }
+        ]
+      },
+      {
+        text: "You notice money missing from the cash register at work. What do you do?",
+        choices: [
+          { text: "Report it to a manager privately.", points: 3, result: "You reported the concern responsibly without accusing someone unfairly.", concept: "Accountability and Fairness" },
+          { text: "Accuse the person you think did it.", points: -2, result: "Accusing without proof can damage trust and fairness.", concept: "Fairness" },
+          { text: "Ignore it because you do not want drama.", points: -2, result: "Ignoring serious issues can harm the workplace.", concept: "Responsibility" }
+        ]
+      },
+      {
+        text: "A friend asks you to cover for them when they skip practice. What do you do?",
+        choices: [
+          { text: "Lie for them because they are your friend.", points: -3, result: "Lying protects bad behavior and can hurt the team.", concept: "Honesty and Team Responsibility" },
+          { text: "Tell them you will not lie, but encourage them to be honest.", points: 3, result: "You stayed loyal without being dishonest.", concept: "Integrity" },
+          { text: "Ignore the message.", points: 0, result: "Avoiding the situation may not help your friend make a better choice.", concept: "Decision Making" }
+        ]
+      },
+      {
+        text: "You receive private information about a coworker or classmate. What do you do?",
+        choices: [
+          { text: "Keep it private unless someone is in danger.", points: 3, result: "You respected privacy and acted responsibly.", concept: "Confidentiality and Respect" },
+          { text: "Tell your friends because it is interesting.", points: -3, result: "Spreading private information breaks trust.", concept: "Respect" },
+          { text: "Post hints about it online.", points: -4, result: "Sharing private information online is unprofessional and harmful.", concept: "Digital Ethics" }
+        ]
+      }
+    ];
+
+    let score = 10;
+    let round = 1;
+    let currentScenarioIndex = 0;
+    let usedScenarios = [];
+
+    function loadScenario() {
+      document.getElementById("resultBox").style.display = "none";
+      document.getElementById("choices").innerHTML = "";
+      document.getElementById("score").textContent = score;
+      document.getElementById("round").textContent = round;
+
+      if (usedScenarios.length === scenarios.length) {
+        usedScenarios = [];
+      }
+
+      do {
+        currentScenarioIndex = Math.floor(Math.random() * scenarios.length);
+      } while (usedScenarios.includes(currentScenarioIndex));
+
+      usedScenarios.push(currentScenarioIndex);
+      const scenario = scenarios[currentScenarioIndex];
+      document.getElementById("scenarioText").textContent = scenario.text;
+
+      scenario.choices.forEach(choice => {
+        const button = document.createElement("button");
+        button.textContent = choice.text;
+        button.onclick = () => chooseAnswer(choice);
+        document.getElementById("choices").appendChild(button);
+      });
+    }
+
+    function chooseAnswer(choice) {
+      score += choice.points;
+      document.getElementById("score").textContent = score;
+
+      const resultBox = document.getElementById("resultBox");
+      resultBox.style.display = "block";
+      resultBox.className = "result";
+
+      if (choice.points > 0) {
+        resultBox.classList.add("good");
+        document.getElementById("resultTitle").textContent = "+" + choice.points + " Ethics Points";
+      } else if (choice.points < 0) {
+        resultBox.classList.add("bad");
+        document.getElementById("resultTitle").textContent = choice.points + " Ethics Points";
+      } else {
+        resultBox.classList.add("neutral");
+        document.getElementById("resultTitle").textContent = "No Points Changed";
+      }
+
+      document.getElementById("consequenceText").textContent = choice.result;
+      document.getElementById("conceptText").textContent = choice.concept;
+
+      const buttons = document.querySelectorAll("#choices button");
+      buttons.forEach(button => button.disabled = true);
+    }
+
+    function nextRound() {
+      if (round >= 10) {
+        endGame();
+      } else {
+        round++;
+        loadScenario();
+      }
+    }
+
+    function endGame() {
+      document.getElementById("gameArea").classList.add("hidden");
+      document.getElementById("endScreen").classList.remove("hidden");
+      document.getElementById("finalScore").textContent = score + " Ethics Points";
+
+      let message = "";
+      if (score >= 30) {
+        message = "Excellent job. You showed strong ethical leadership and professional decision making.";
+      } else if (score >= 20) {
+        message = "Good work. You made several responsible choices, but there is still room to improve.";
+      } else {
+        message = "Keep practicing. Think carefully about honesty, respect, and accountability when making decisions.";
+      }
+
+      document.getElementById("finalMessage").textContent = message;
+    }
+
+    function restartGame() {
+      score = 10;
+      round = 1;
+      usedScenarios = [];
+      document.getElementById("gameArea").classList.remove("hidden");
+      document.getElementById("endScreen").classList.add("hidden");
+      loadScenario();
+    }
+
+    loadScenario();
+  </script>
+</body>
+</html>
